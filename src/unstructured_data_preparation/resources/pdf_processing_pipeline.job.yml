@@ -1,0 +1,47 @@
+resources:
+  jobs:
+    pdf_processing_pipeline_job:
+      name: PDF Processing Pipeline - Insurance Policies
+      description: Parse insurance policy PDFs and create vector search index for RAG
+      tasks:
+      - task_key: setup_and_validate
+        environment_key: serverless_env
+        notebook_task:
+          notebook_path: ../src/00_setup_and_validate.py
+          base_parameters:
+            catalog: ${var.catalog}
+            schema: ${var.schema}
+            volume: ${var.volume}
+            volume_subpath: ${var.volume_subpath}
+            table_prefix: ${var.table_prefix}
+            reset_all_data: ${var.reset_all_data}
+      - task_key: parse_and_chunk
+        environment_key: serverless_env
+        depends_on:
+        - task_key: setup_and_validate
+        notebook_task:
+          notebook_path: ../src/01_parse_and_chunk_pdfs.py
+          base_parameters:
+            catalog: ${var.catalog}
+            schema: ${var.schema}
+            volume: ${var.volume}
+            volume_subpath: ${var.volume_subpath}
+            table_prefix: ${var.table_prefix}
+      - task_key: create_vector_index
+        environment_key: serverless_env
+        depends_on:
+        - task_key: parse_and_chunk
+        notebook_task:
+          notebook_path: ../src/02_create_vector_index.py
+          base_parameters:
+            catalog: ${var.catalog}
+            schema: ${var.schema}
+            table_prefix: ${var.table_prefix}
+            vs_endpoint: ${var.vs_endpoint}
+            embedding_model: ${var.embedding_model}
+            rebuild_index: ${var.rebuild_index}
+      max_concurrent_runs: 1
+      environments:
+      - environment_key: serverless_env
+        spec:
+          client: '3'

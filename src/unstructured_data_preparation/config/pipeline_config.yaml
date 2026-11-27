@@ -1,0 +1,16 @@
+# Pipeline Configuration for PDF Processing
+databricks:
+  catalog: fins_genai
+  schema: call_center
+  volume: datasets
+  volume_subpath: insurance_policy_pdf
+  profile: DEFAULT
+  table_prefix: insurance_policy
+
+vector_search:
+  endpoint: one-env-shared-endpoint-10
+  embedding_model: databricks-gte-large-en
+
+settings:
+  rebuild_tables: false
+  serverless_env: "3"

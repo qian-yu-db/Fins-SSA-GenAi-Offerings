@@ -1,0 +1,42 @@
+bundle:
+  name: pdf_processing_pipeline
+variables:
+  catalog:
+    description: Unity Catalog name
+    default: fins_genai
+  schema:
+    description: Schema name for tables
+    default: call_center
+  volume:
+    description: Volume name for data storage
+    default: datasets
+  volume_subpath:
+    description: Subdirectory within volume for PDF files
+    default: insurance_policy_pdf
+  table_prefix:
+    description: Prefix for all created tables
+    default: insurance_policy
+  vs_endpoint:
+    description: Vector Search endpoint name
+    default: one-env-shared-endpoint-10
+  embedding_model:
+    description: Embedding model endpoint name
+    default: databricks-gte-large-en
+  reset_all_data:
+    description: Reset all existing data before processing
+    default: "false"
+  rebuild_index:
+    description: Rebuild vector search index
+    default: "false"
+include:
+- resources/*.yml
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://e2-demo-field-eng.cloud.databricks.com
+  prod:
+    mode: production
+    workspace:
+      host: https://e2-demo-field-eng.cloud.databricks.com
